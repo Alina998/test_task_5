@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Форма</title>
+    <!-- Подключение Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light py-4">
+
+<div class="container">
+    <h1 class="text-center mb-4">Редактировать запись</h1>
+    <div class="card shadow-sm p-4 bg-white">
+        <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        <div>
+            {{ field.label_tag }} {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button type="submit">Сохранить</button>
+</form>
+    </div>
+</div>
+
+<!-- Подключение jQuery и Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Вспомогательная функция для добавления класса к полю формы
+// (если у вас нет собственного фильтра add_class, можно добавить через JS)
+(function($) {
+    $.fn.addClassToField = function(className) {
+        this.each(function() {
+            $(this).addClass(className);
+        });
+        return this;
+    };
+})(jQuery);
+
+// Обработка событий
+$(document).ready(function() {
+    function handleTypeChange() {
+        var typeId = $('select[name="type"]').val();
+        if (typeId === 'add_type') {
+            window.location.href = "{% url 'add_type' %}";
+            return;
+        }
+        $.ajax({
+            url: "{% url 'load_categories' %}",
+            data: { 'type_id': typeId },
+            success: function(data) {
+                var categorySelect = $('select[name="category"]');
+                categorySelect.empty();
+                categorySelect.append($('<option></option>').val('').text('Выберите категорию'));
+                $.each(data, function(index, item) {
+                    categorySelect.append($('<option></option>').val(item.id).text(item.name));
+                });
+                categorySelect.append($('<option></option>').val('add_category').text('Добавить категорию...'));
+                // Очистка подкатегорий
+                $('select[name="subcategory"]').empty().append($('<option></option>').val('').text('Выберите подкатегорию'));
+            },
+            error: function() {
+                alert('Ошибка загрузки категорий');
+            }
+        });
+    }
+
+    function handleCategoryChange() {
+        var categoryId = $('select[name="category"]').val();
+        if (categoryId === 'add_category') {
+            window.location.href = "{% url 'add_category' %}";
+            return;
+        }
+        $.ajax({
+            url: "{% url 'load_subcategories' %}",
+            data: { 'category_id': categoryId },
+            success: function(data) {
+                var subcategorySelect = $('select[name="subcategory"]');
+                subcategorySelect.empty();
+                subcategorySelect.append($('<option></option>').val('').text('Выберите подкатегорию'));
+                $.each(data, function(index, item) {
+                    subcategorySelect.append($('<option></option>').val(item.id).text(item.name));
+                });
+                subcategorySelect.append($('<option></option>').val('add_subcategory').text('Добавить подкатегорию...'));
+            },
+            error: function() {
+                alert('Ошибка загрузки подкатегорий');
+            }
+        });
+    }
+
+    // Обработчики изменения select
+    $('select[name="type"]').change(handleTypeChange);
+    $('select[name="category"]').change(handleCategoryChange);
+
+    // Обработчики для добавления элементов
+    $('select[name="status"]').change(function() {
+        if ($(this).val() === 'add_status') {
+            window.location.href = "{% url 'add_status' %}";
+        }
+    });
+    $('select[name="subcategory"]').change(function() {
+        if ($(this).val() === 'add_subcategory') {
+            window.location.href = "{% url 'add_subcategory' %}";
+        }
+    });
+});
+</script>
+
+</body>
+</html>

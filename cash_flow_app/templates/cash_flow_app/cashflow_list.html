@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Движение денежных средств</title>
+    <!-- Подключение Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<h1 class="text-center">Список записей о ДДС</h1>
+<div class="text-center mb-3">
+    <a href="{% url 'cashflow_create' %}" class="btn btn-primary">Создать новую запись</a>
+</div>
+
+
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Левая колонка: форма фильтрации -->
+    <div class="col-md-3 mb-3">
+      <h5>Фильтр</h5>
+      <form method="get" class="border p-3 bg-light rounded">
+        {{ filterset.form.as_p }}
+        <button type="submit" class="btn btn-primary btn-sm mt-2">Фильтровать</button>
+      </form>
+    </div>
+
+    <!-- Правая колонка: таблица -->
+    <div class="col-md-9">
+      <table class="table table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Статус</th>
+            <th>Тип</th>
+            <th>Категория</th>
+            <th>Подкатегория</th>
+            <th>Сумма</th>
+            <th>Комментарий</th>
+          </tr>
+        </thead>
+        <tbody>
+{% for record in records %}
+<tr>
+  <td>{{ record.created_at }}</td>
+  <td>{{ record.status.name }}</td>
+  <td>{{ record.type.name }}</td>
+  <td>{{ record.category.name }}</td>
+  <td>{{ record.subcategory.name }}</td>
+  <td>{{ record.amount }}</td>
+  <td>{{ record.comment }}</td>
+
+<td>
+  <a href="{% url 'cashflow_edit' record.id %}" class="btn btn-sm btn-warning">Редактировать</a>
+<a href="{% url 'cashflow_delete' record.id %}" class="btn btn-sm btn-danger">Удалить</a>
+</td>
+</tr>
+{% endfor %}
+        </tbody>
+      </table>
+
+
+      <p>Всего записей: {{ records|length }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Подключение Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
